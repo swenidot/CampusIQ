@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edece5">
+  <title>CampusIQ · Academic document assistant</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202e28;
+      --muted: #516058;
+      --paper: #faf9f4;
+      --line: #d8ddd2;
+      --green: #285447;
+      font: 16px/1.55 system-ui, sans-serif;
+      color: var(--ink);
+      background: #edece5;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    button, textarea, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .7; }
+    :focus-visible { outline: 3px solid #4c7968; outline-offset: 4px; }
+    .shell { max-width: 1080px; margin: auto; padding-inline: clamp(18px, 5vw, 56px); }
+    header .shell {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      min-height: 76px; border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.03em; font-size: 1.25rem; }
+    .brand-mark {
+      display: grid; place-items: center; width: 31px; height: 31px;
+      border-radius: 8px; background: var(--green); color: #fff; font: 1.15rem Georgia, serif;
+    }
+    .header-link { color: var(--muted); font-size: .875rem; text-underline-offset: 4px; }
+    main { padding-block: clamp(34px, 7vw, 76px) 42px; }
+    .intro { max-width: 720px; margin-bottom: 32px; }
+    .context { color: var(--green); font-weight: 750; font-size: .75rem; text-transform: uppercase; letter-spacing: .14em; }
+    h1, h2 { font-family: Georgia, serif; font-weight: 400; line-height: 1.05; margin: 0; }
+    h1 { font-size: clamp(2.6rem, 6.5vw, 5.25rem); letter-spacing: -.062em; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -.035em; }
+    .intro p:last-child { color: var(--muted); max-width: 520px; margin-bottom: 0; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 20px; align-items: start; }
+    .card { border: 1px solid var(--line); background: var(--paper); border-radius: 18px; padding: clamp(17px, 3vw, 28px); }
+    form label { font-weight: 680; }
+    textarea {
+      display: block; width: 100%; margin-top: 8px; padding: 13px 14px; min-height: 102px;
+      resize: vertical; color: var(--ink); background: #fff; border: 1px solid #bfcac0; border-radius: 10px;
+    }
+    textarea::placeholder { color: #69766e; }
+    .controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .controls label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .875rem; }
+    select { max-width: 100%; background: #fff; color: var(--ink); border: 1px solid #bfcac0; border-radius: 8px; padding: 7px 9px; }
+    .submit { background: var(--green); color: #fff; border: 0; border-radius: 9px; padding: 10px 17px; font-weight: 680; }
+    .submit:hover:not(:disabled) { background: #193d32; }
+    .examples { background: #e0e8db; }
+    .examples h2 { margin-bottom: 10px; font-size: 1.45rem; }
+    .examples button {
+      display: block; width: 100%; border: 0; border-bottom: 1px solid #c2d0c1; background: transparent;
+      color: var(--ink); text-align: left; padding: 10px 0; font-size: .9rem;
+    }
+    .examples button:last-child { border-bottom: 0; }
+    .examples button:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .response { margin-top: 14px; }
+    .status { margin: 0; color: var(--muted); }
+    .status:empty { display: none; }
+    .status[data-error] { color: #8c2f27; }
+    .answer-card { margin-top: 12px; }
+    .answer { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0; }
+    .sources { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 14px; }
+    .sources h3 { margin: 0; font-size: .875rem; }
+    .sources ul { padding-left: 20px; margin: 6px 0 0; color: var(--muted); }
+    footer { color: var(--muted); padding-bottom: 26px; font-size: .82rem; }
+    @media (max-width: 730px) { .workspace { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">C</span>CampusIQ</div>
+      <a class="header-link" href="/docs">API docs</a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <p class="context">IIT Jodhpur academic documents</p>
+      <h1>Find the rule that applies to you.</h1>
+      <p>Ask about academic rules, curricula, or deadlines. Include your program and year when they matter, then check the cited page.</p>
+    </div>
+    <div class="workspace">
+      <div>
+        <form class="card" id="ask-form">
+          <label for="question">Your question</label>
+          <textarea id="question" name="question" placeholder="What is the fee payment deadline for Summer Term 2026?" required></textarea>
+          <div class="controls">
+            <label for="mode">Mode
+              <select id="mode" name="mode">
+                <option value="baseline">Baseline</option>
+                <option value="multi_agent">Multi-agent v2</option>
+              </select>
+            </label>
+            <button type="submit" class="submit">Ask CampusIQ</button>
+          </div>
+        </form>
+        <div class="response">
+          <p id="status" class="status" role="status"></p>
+          <section id="result" class="card answer-card" aria-labelledby="answer-title" hidden>
+            <h2 id="answer-title">Answer</h2>
+            <p id="answer" class="answer"></p>
+            <div id="sources" class="sources" hidden>
+              <h3>Cited pages</h3>
+              <ul id="source-list"></ul>
+            </div>
+          </section>
+        </div>
+      </div>
+      <aside class="card examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Try a question</h2>
+        <button type="button">What is the fee payment deadline for Summer Term 2026?</button>
+        <button type="button">How do I request a makeup exam under the July 2019 undergraduate rules?</button>
+        <button type="button">Which specializations are listed in the August 2023 BS Physics curriculum?</button>
+      </aside>
+    </div>
+  </main>
+  <footer class="shell">Independent student project. For official decisions, consult IIT Jodhpur.</footer>
+  <script>
+    const form = document.querySelector('#ask-form');
+    const question = form.elements.question;
+    const mode = form.elements.mode;
+    const submit = form.querySelector('button[type="submit"]');
+    const status = document.querySelector('#status');
+    const result = document.querySelector('#result');
+    const answer = document.querySelector('#answer');
+    const sources = document.querySelector('#sources');
+    const sourceList = document.querySelector('#source-list');
+
+    for (const example of document.querySelectorAll('.examples button')) {
+      example.addEventListener('click', () => {
+        question.value = example.textContent.trim();
+        question.focus();
+      });
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const text = question.value.trim();
+      if (!text) {
+        status.textContent = 'Enter a question first.';
+        status.setAttribute('data-error', '');
+        question.focus();
+        return;
+      }
+      if (submit.disabled) return;
+      submit.disabled = true;
+      result.hidden = true;
+      status.removeAttribute('data-error');
+      status.textContent = 'Searching the documents…';
+
+      try {
+        const response = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: text, mode: mode.value })
+        });
+        if (!response.ok) throw new Error('Request failed');
+        const data = await response.json();
+        answer.textContent = data.answer;
+        sourceList.replaceChildren();
+        const labels = new Set();
+        for (const citation of data.citations ?? []) {
+          if (citation.invalid_citation || !citation.doc_title || !citation.page) continue;
+          labels.add(`${citation.doc_title}, page ${citation.page}`);
+        }
+        for (const label of labels) {
+          const item = document.createElement('li');
+          item.textContent = label;
+          sourceList.append(item);
+        }
+        sources.hidden = labels.size === 0;
+        result.hidden = false;
+        status.textContent = data.abstained ? 'CampusIQ found insufficient evidence.' : 'Answer ready.';
+      } catch {
+        status.textContent = 'CampusIQ couldn’t complete the request. Try again.';
+        status.setAttribute('data-error', '');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -5,8 +5,10 @@ Provides REST endpoints:
 - POST /ask (supports mode="baseline" and mode="multi_agent")
 """
 
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from rag.qa import RAGPipeline
 from agents.coordinator import MultiAgentPipeline
@@ -65,6 +67,11 @@ class AskResponse(BaseModel):
     llm_calls: Optional[int] = None
     tool_calls: Optional[int] = None
     mode: Optional[str] = None
+
+
+@app.get("/", include_in_schema=False)
+def home() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("index.html"), media_type="text/html")
 
 
 @app.get("/health")

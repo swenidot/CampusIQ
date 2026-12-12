@@ -20,15 +20,13 @@ if BASE_DIR not in sys.path:
 
 import random
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from rag.generator import GeminiGenerator
+from eval.dataset import RESULTS_DIR, load_dataset
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("campusiq.eval.score")
 
-RAW_RESULTS_FILE = os.path.join(BASE_DIR, "eval", "results", "rag_baseline_raw.jsonl")
-QUESTIONS_FILE = os.path.join(BASE_DIR, "eval", "questions.jsonl")
-SCORED_RESULTS_FILE = os.path.join(BASE_DIR, "eval", "results", "rag_baseline_scored.json")
 JUDGE_CACHE_FILE = os.path.join(BASE_DIR, "eval", "results", "judge_cache.json")
 TARGET_MODEL = "gemini-3.5-flash-lite"
 
@@ -63,20 +61,20 @@ def percentile(data: List[float], p: float) -> float:
     return d0 + d1
 
 
-def load_judge_cache() -> Dict[str, Dict]:
-    if os.path.exists(JUDGE_CACHE_FILE):
+def load_judge_cache(cache_file=JUDGE_CACHE_FILE) -> Dict[str, Dict]:
+    if os.path.exists(cache_file):
         try:
-            with open(JUDGE_CACHE_FILE, "r", encoding="utf-8") as f:
+            with open(cache_file, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception as e:
             logger.warning(f"Failed to read judge cache: {e}")
     return {}
 
 
-def save_judge_cache(cache: Dict[str, Dict]) -> None:
-    os.makedirs(os.path.dirname(JUDGE_CACHE_FILE), exist_ok=True)
+def save_judge_cache(cache: Dict[str, Dict], cache_file=JUDGE_CACHE_FILE) -> None:
+    os.makedirs(os.path.dirname(cache_file), exist_ok=True)
     try:
-        with open(JUDGE_CACHE_FILE, "w", encoding="utf-8") as f:
+        with open(cache_file, "w", encoding="utf-8") as f:
             json.dump(cache, f, indent=2, ensure_ascii=False)
     except Exception as e:
         logger.warning(f"Failed to save judge cache: {e}")
@@ -88,6 +86,7 @@ def judge_answer(
     question: str,
     expected_answer: str,
     generated_answer: str,
+    cache_file=JUDGE_CACHE_FILE,
 ) -> Dict[str, str]:
     payload = f"{question}:::{expected_answer}:::{generated_answer}"
     cache_key = hashlib.sha256(payload.encode("utf-8")).hexdigest()
@@ -132,7 +131,7 @@ Generated Answer to Evaluate:
 
     out = {"verdict": verdict, "reason": reason}
     cache[cache_key] = out
-    save_judge_cache(cache)
+    save_judge_cache(cache, cache_file)
     time.sleep(4.5)  # gentle pacing for 15 RPM free tier
     return out
 
@@ -144,26 +143,27 @@ def score_multi_agent(tag: str = "v1") -> Dict[str, Any]:
     return evaluate(raw_file=raw_path, scored_file=scored_path, tag=tag)
 
 
-def evaluate(raw_file: Optional[str] = None, scored_file: Optional[str] = None, tag: Optional[str] = None):
-    if tag:
-        raw_path = raw_file or os.path.join(BASE_DIR, "eval", "results", f"multi_agent_{tag}_raw.jsonl")
-        scored_path = scored_file or os.path.join(BASE_DIR, "eval", "results", f"multi_agent_{tag}_scored.json")
-    else:
-        raw_path = raw_file or RAW_RESULTS_FILE
-        scored_path = scored_file or SCORED_RESULTS_FILE
-    logger.info(f"Starting RAG Evaluation & Scoring from {raw_path} -> {scored_path}...")
+def evaluate(raw_file=None, scored_file=None, tag=None, questions_file=None):
+    questions, results_dir = load_dataset(questions_file)
+    prefix = f"multi_agent_{tag}" if tag else "rag_baseline"
+    raw_path = raw_file or results_dir / f"{prefix}_raw.jsonl"
+    scored_path = scored_file or results_dir / f"{prefix}_scored.json"
+    cache_file = results_dir / "judge_cache.json"
+    q_map = {q["id"]: q for q in questions}
 
-    # Load questions
-    with open(QUESTIONS_FILE, "r", encoding="utf-8") as f:
-        q_map = {q["id"]: q for q in (json.loads(line) for line in f if line.strip())}
-
-    # Load raw RAG results
     with open(raw_path, "r", encoding="utf-8") as f:
         raw_items = [json.loads(line) for line in f if line.strip()]
 
-    logger.info(f"Loaded {len(raw_items)} raw results and {len(q_map)} ground truth questions.")
+    if not raw_items:
+        raise ValueError(f"{raw_path} contains no results")
+    if results_dir != RESULTS_DIR:
+        actual = {item["id"]: item["question"] for item in raw_items}
+        expected = {q["id"]: q["question"] for q in questions}
+        if actual != expected or len(actual) != len(raw_items):
+            raise ValueError("Raw results must contain each selected question exactly once")
 
-    judge_cache = load_judge_cache()
+    logger.info(f"Scoring {len(raw_items)} results from {raw_path} -> {scored_path}")
+    judge_cache = load_judge_cache(cache_file)
     judge_generator = GeminiGenerator(model=TARGET_MODEL, use_cache=False)
 
     scored_items: List[Dict[str, Any]] = []
@@ -252,6 +252,7 @@ def evaluate(raw_file: Optional[str] = None, scored_file: Optional[str] = None, 
             question=item["question"],
             expected_answer=expected_answer,
             generated_answer=generated_answer,
+            cache_file=cache_file,
         )
 
         scored_item = {
@@ -346,6 +347,8 @@ def evaluate(raw_file: Optional[str] = None, scored_file: Optional[str] = None, 
         },
         "needs_human_check": needs_human_check,
     }
+    if questions_file:
+        summary_data["questions_file"] = str(questions_file)
 
     output_payload = {
         "summary": summary_data,
@@ -359,6 +362,7 @@ def evaluate(raw_file: Optional[str] = None, scored_file: Optional[str] = None, 
 
     summary_data["performance_metrics"]["mean_llm_calls"] = round(mean_llm_calls, 2)
 
+    results_dir.mkdir(parents=True, exist_ok=True)
     with open(scored_path, "w", encoding="utf-8") as f:
         json.dump(output_payload, f, indent=2, ensure_ascii=False)
 
@@ -392,6 +396,7 @@ def evaluate(raw_file: Optional[str] = None, scored_file: Optional[str] = None, 
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="CampusIQ RAG / Multi-Agent Evaluation Scorer")
+    parser.add_argument("--questions", help="Path to a JSONL question set")
     parser.add_argument("--raw", type=str, default=None, help="Path to raw jsonl results")
     parser.add_argument("--scored", type=str, default=None, help="Path to save scored json results")
     parser.add_argument("--tag", type=str, default="v1", help="Tag for multi-agent results (default: v1)")
@@ -400,9 +405,9 @@ if __name__ == "__main__":
 
     # Determine whether multi-agent scoring is requested
     is_multi_agent = args.multi_agent or any(arg.startswith("--tag") for arg in sys.argv)
-    if is_multi_agent and args.raw is None:
-        tag = args.tag or "v1"
-        score_multi_agent(tag=tag)
-    else:
-        evaluate(raw_file=args.raw, scored_file=args.scored, tag=args.tag if args.tag != "v1" or is_multi_agent else None)
-
+    evaluate(
+        raw_file=args.raw,
+        scored_file=args.scored,
+        tag=args.tag if is_multi_agent else None,
+        questions_file=args.questions,
+    )

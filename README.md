@@ -7,6 +7,33 @@ CampusIQ is an institutional question-answering system designed to answer questi
 
 ---
 
+## Run CampusIQ with Docker
+
+Start Docker with a Linux container engine. Copy `.env.example` to `.env` if you haven't already, and configure `GEMINI_API_KEY` and `MCP_AUTH_TOKEN`. Keep `.env` on your machine.
+
+```powershell
+docker build -t campusiq:local .
+docker run --rm --name campusiq --env-file .env -p 127.0.0.1:8000:8000 campusiq:local
+```
+
+Open [CampusIQ](http://127.0.0.1:8000/) in your browser to ask a question and choose a mode. The interactive API reference is at `/docs`.
+
+The build downloads and checks the PDFs listed in `data/sources.csv`, then packages the searchable index and embedding model. At runtime the API uses Gemini for generation and runs the multi-agent document tools inside the same container. Docker passes your secrets in when the container starts.
+
+In another PowerShell window, check that the server responds and ask the same question in both modes.
+
+```powershell
+$api = 'http://127.0.0.1:8000'
+Invoke-RestMethod "$api/health"
+$question = 'What is the fee payment deadline for Summer Term 2026?'
+$baseline = @{ question = $question } | ConvertTo-Json
+$multiAgent = @{ question = $question; mode = 'multi_agent' } | ConvertTo-Json
+Invoke-RestMethod "$api/ask" -Method Post -ContentType 'application/json' -Body $baseline
+Invoke-RestMethod "$api/ask" -Method Post -ContentType 'application/json' -Body $multiAgent
+```
+
+The default request uses the baseline. Either mode should point to the Summer Term 2026 calendar, whose first page lists 13 May 2026.
+
 ## 1. Results at a Glance
 
 Benchmark comparison on the frozen institutional evaluation dataset ($n=34$ questions: $23$ answerable, $11$ unanswerable). All systems evaluated against the identical target LLM: `gemini-3.5-flash-lite`.
@@ -42,6 +69,21 @@ Benchmark comparison on the frozen institutional evaluation dataset ($n=34$ ques
 > 2. **Sample Size:** The evaluation dataset is small ($n=23$ answerable, $n=11$ unanswerable; 34 total). While targeted at specific institutional rules, small subgroup counts limit broad statistical generalization.
 
 ---
+
+### Running the held-out evaluation
+
+Use `eval/questions.jsonl` for development and save `eval/questions_heldout.jsonl` for release comparisons. The held-out set contains 22 questions with reference answers and PDF page numbers, plus 8 questions that the corpus is expected to leave unanswered. The answerable items were checked against the PDFs and indexed passages. Freeze the questions before measuring either pipeline, and use the development set for subsequent tuning.
+
+With the index built, Gemini configured, and the MCP server running for the multi-agent mode, run these commands from the repo root.
+
+```powershell
+python -m eval.run_rag_baseline --questions eval/questions_heldout.jsonl
+python -m eval.score_rag --questions eval/questions_heldout.jsonl
+python -m eval.run_multi_agent --tag v2 --questions eval/questions_heldout.jsonl
+python -m eval.score_rag --tag v2 --questions eval/questions_heldout.jsonl
+```
+
+Results and caches go into a dataset-specific folder under `eval/results/`. Changing the question file contents creates a new folder. Scoring a custom set requires a complete run produced from that set.
 
 ## 2. Architecture
 

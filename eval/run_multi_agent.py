@@ -1,6 +1,6 @@
 """
 CampusIQ Multi-Agent Benchmark Evaluation Runner (Phase 6)
-Runs all 34 eval questions through the MultiAgentPipeline.
+Runs the selected evaluation questions through the MultiAgentPipeline.
 Saves raw outputs to eval/results/multi_agent_raw.jsonl.
 Ensures single consistent model (gemini-3.5-flash-lite),
 stores exact model in every row, parsed citations, full retrieved chunks,
@@ -20,25 +20,22 @@ if BASE_DIR not in sys.path:
 
 from agents.coordinator import MultiAgentPipeline
 from rag.generator import GeminiGenerator
+from eval.dataset import load_dataset
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("campusiq.multi_agent.runner")
 
 
-QUESTIONS_FILE = os.path.join(BASE_DIR, "eval", "questions.jsonl")
 DEFAULT_TAG = "v1"
 TARGET_MODEL = "gemini-3.5-flash-lite"
 
 
-def run_benchmark(tag: str = DEFAULT_TAG):
-    out_file = os.path.join(BASE_DIR, "eval", "results", f"multi_agent_{tag}_raw.jsonl")
-    cache_file = os.path.join(BASE_DIR, "eval", "results", f"multi_agent_{tag}_cache.json")
-    os.makedirs(os.path.dirname(out_file), exist_ok=True)
-
-    with open(QUESTIONS_FILE, "r", encoding="utf-8") as f:
-        questions = [json.loads(line) for line in f if line.strip()]
-
-    logger.info(f"Loaded {len(questions)} evaluation questions from {QUESTIONS_FILE} (tag={tag})")
+def run_benchmark(tag: str = DEFAULT_TAG, questions_file=None):
+    questions, results_dir = load_dataset(questions_file)
+    results_dir.mkdir(parents=True, exist_ok=True)
+    out_file = results_dir / f"multi_agent_{tag}_raw.jsonl"
+    cache_file = results_dir / f"multi_agent_{tag}_cache.json"
+    logger.info(f"Loaded {len(questions)} evaluation questions (tag={tag})")
 
     # Explicitly use single target model across all agents
     generator = GeminiGenerator(model=TARGET_MODEL, use_cache=False)
@@ -46,7 +43,7 @@ def run_benchmark(tag: str = DEFAULT_TAG):
         generator=generator,
         model=TARGET_MODEL,
         use_cache=True,
-        cache_file=cache_file,
+        cache_file=str(cache_file),
         pacing_seconds=4.5,
     )
 
@@ -73,7 +70,7 @@ def run_benchmark(tag: str = DEFAULT_TAG):
     total_tool_calls = 0
 
     print("\n" + "=" * 78)
-    print(f"{'Running CampusIQ Phase 6 Multi-Agent Evaluation (n=34)':^78}")
+    print(f"{f'Running CampusIQ Multi-Agent Evaluation (n={len(questions)})':^78}")
     print(f"{'Target Model: ' + TARGET_MODEL:^78}")
     print("=" * 78)
 
@@ -82,7 +79,7 @@ def run_benchmark(tag: str = DEFAULT_TAG):
         q_text = q["question"]
         is_answerable = q.get("answerable", False)
 
-        if qid in completed:
+        if qid in completed and completed[qid]["question"] == q_text:
             logger.info(f"[{idx}/{len(questions)}] Skipping {qid} (already completed with {TARGET_MODEL})")
             record = completed[qid]
             results.append(record)
@@ -168,5 +165,6 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="CampusIQ Multi-Agent Benchmark Evaluation Runner")
     parser.add_argument("--tag", type=str, default="v1", help="Tag for output files (default: v1)")
+    parser.add_argument("--questions", help="Path to a JSONL question set")
     args = parser.parse_args()
-    run_benchmark(tag=args.tag)
+    run_benchmark(tag=args.tag, questions_file=args.questions)
