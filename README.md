@@ -34,6 +34,10 @@ Invoke-RestMethod "$api/ask" -Method Post -ContentType 'application/json' -Body 
 
 The default request uses the baseline. Either mode should point to the Summer Term 2026 calendar, whose first page lists 13 May 2026.
 
+## GitHub checks
+
+GitHub Actions runs the tests and a two-question evaluation check on pull requests and pushes to `main`. The evaluation uses fixed replies to check that both runners still produce results and the scorer still counts citations and refusals correctly. It needs no Gemini key. Use the live held-out evaluation below to measure answer quality.
+
 ## 1. Results at a Glance
 
 Benchmark comparison on the frozen institutional evaluation dataset ($n=34$ questions: $23$ answerable, $11$ unanswerable). All systems evaluated against the identical target LLM: `gemini-3.5-flash-lite`.

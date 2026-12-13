@@ -65,4 +65,5 @@ eval/results/*backup*
 eval/results/traces/
 eval/results/live_telemetry_n8.json
 eval/results/live_*.jsonl
+eval/results/questions_heldout-*/
 !docs/sample_trace.json
