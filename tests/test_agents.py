@@ -312,7 +312,7 @@ def test_tag_paths_and_defaults():
 
     # 1. Coordinator cache default
     assert "multi_agent_v1_cache.json" in CACHE_FILE
-    pipeline = MultiAgentPipeline(use_cache=False)
+    pipeline = MultiAgentPipeline(generator=FakeGenerator(), use_cache=False)
     assert "multi_agent_v1_cache.json" in pipeline.cache_file
 
     # 2. Runner default tag
