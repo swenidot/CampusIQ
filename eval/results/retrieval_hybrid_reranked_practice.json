@@ -1,0 +1,682 @@
+{
+  "benchmark": "CampusIQ HYBRID Retrieval + Reranker",
+  "retrieval_method": "hybrid",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "indexed_chunks": 321,
+  "indexed_passages_sha256": "e3f85e89005841c71c5e1c0db9b4da0d756951f72f56c158b313b951143991ed",
+  "top_k": 20,
+  "timestamp": "2026-12-13 21:31:31",
+  "metrics": {
+    "total_answerable_questions": 23,
+    "average_retrieval_latency_ms": 1689.15,
+    "median_retrieval_latency_ms": 1666.13,
+    "p95_retrieval_latency_ms": 1931.84,
+    "doc_mrr": 0.8,
+    "any_page_mrr": 0.6463,
+    "first_listed_page_mrr": 0.5599,
+    "page_mrr": 0.6463,
+    "doc_hit_rate": {
+      "hit@1": 0.6957,
+      "hit@3": 0.8696,
+      "hit@5": 0.9565,
+      "hit@10": 0.9565,
+      "hit@20": 1.0
+    },
+    "any_page_hit_rate": {
+      "hit@1": 0.5217,
+      "hit@3": 0.6957,
+      "hit@5": 0.8261,
+      "hit@10": 0.8696,
+      "hit@20": 0.9565
+    },
+    "any_page_hit_count": {
+      "hit@1": 12,
+      "hit@3": 16,
+      "hit@5": 19,
+      "hit@10": 20,
+      "hit@20": 22
+    },
+    "first_listed_page_hit_rate": {
+      "hit@1": 0.4348,
+      "hit@3": 0.6087,
+      "hit@5": 0.6957,
+      "hit@10": 0.8261,
+      "hit@20": 0.913
+    },
+    "page_hit_rate_exact": {
+      "hit@1": 0.5217,
+      "hit@3": 0.6957,
+      "hit@5": 0.8261,
+      "hit@10": 0.8696,
+      "hit@20": 0.9565
+    },
+    "page_hit_rate_window1": {
+      "hit@1": 0.5652,
+      "hit@3": 0.7391,
+      "hit@5": 0.8261,
+      "hit@10": 0.913,
+      "hit@20": 1.0
+    }
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "question": "Under the 2019 regulations, what is the minimum attendance requirement for students under IIT Jodhpur Academic Regulations?",
+      "expected_doc": "rules_ug_2019",
+      "expected_pages": [
+        7
+      ],
+      "primary_page": 7,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 3,
+      "first_listed_page_rank": 3,
+      "top1_retrieved": "[rules_ug_2019, p.1] (score=3.4243221282958984)",
+      "latency_ms": 1737.24,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1709.06
+    },
+    {
+      "id": "q02",
+      "question": "Under the 2019 regulations, what consequence does a student face if attendance drops below the 75% threshold without approved leave?",
+      "expected_doc": "rules_ug_2019",
+      "expected_pages": [
+        7
+      ],
+      "primary_page": 7,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 1,
+      "top1_retrieved": "[rules_ug_2019, p.7] (score=-0.18518692255020142)",
+      "latency_ms": 1612.73,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1571.97
+    },
+    {
+      "id": "q03",
+      "question": "What is the minimum CGPA required for graduation in the M.Tech. program?",
+      "expected_doc": "rules_ug_2019",
+      "expected_pages": [
+        34
+      ],
+      "primary_page": 34,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 1,
+      "top1_retrieved": "[rules_ug_2019, p.34] (score=7.036253929138184)",
+      "latency_ms": 1800.42,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1769.69
+    },
+    {
+      "id": "q04",
+      "question": "What is the maximum allowed duration to complete all undergraduate degree requirements?",
+      "expected_doc": "rules_ug_2019",
+      "expected_pages": [
+        17
+      ],
+      "primary_page": 17,
+      "first_doc_rank": 2,
+      "first_any_page_rank": 7,
+      "first_listed_page_rank": 7,
+      "top1_retrieved": "[rules_msc, p.18] (score=2.994579792022705)",
+      "latency_ms": 1532.0,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1504.8
+    },
+    {
+      "id": "q05",
+      "question": "What are the passing letter grades and their associated numerical grade points in the grading system?",
+      "expected_doc": "rules_ug_2019",
+      "expected_pages": [
+        8
+      ],
+      "primary_page": 8,
+      "first_doc_rank": 2,
+      "first_any_page_rank": 2,
+      "first_listed_page_rank": 2,
+      "top1_retrieved": "[rules_mtech, p.14] (score=0.9404500722885132)",
+      "latency_ms": 1453.79,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1424.4
+    },
+    {
+      "id": "q06",
+      "question": "How is the Semester Grade Point Average (SGPA) computed mathematically?",
+      "expected_doc": "rules_ug_2019",
+      "expected_pages": [
+        10
+      ],
+      "primary_page": 10,
+      "first_doc_rank": 4,
+      "first_any_page_rank": 4,
+      "first_listed_page_rank": 4,
+      "top1_retrieved": "[rules_msc, p.15] (score=4.509581565856934)",
+      "latency_ms": 1733.33,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1704.24
+    },
+    {
+      "id": "q07",
+      "question": "What academic criteria trigger academic probation or warning for students?",
+      "expected_doc": "rules_ug_2019",
+      "expected_pages": [
+        18
+      ],
+      "primary_page": 18,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 1,
+      "top1_retrieved": "[rules_ug_2019, p.18] (score=1.8990310430526733)",
+      "latency_ms": 1290.1,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1264.15
+    },
+    {
+      "id": "q08",
+      "question": "What is the procedure for reporting and approving medical leave?",
+      "expected_doc": "rules_ug_2019",
+      "expected_pages": [
+        9,
+        11,
+        21
+      ],
+      "primary_page": 9,
+      "first_doc_rank": 4,
+      "first_any_page_rank": 4,
+      "first_listed_page_rank": null,
+      "top1_retrieved": "[rules_msc, p.17] (score=-3.5273337364196777)",
+      "latency_ms": 1666.13,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1640.02
+    },
+    {
+      "id": "q09",
+      "question": "What are the foundation mathematics and computing courses in the B.Tech AI & Data Science curriculum?",
+      "expected_doc": "curriculum_aids",
+      "expected_pages": [
+        10,
+        13
+      ],
+      "primary_page": 10,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 9,
+      "top1_retrieved": "[curriculum_aids, p.13] (score=5.249014854431152)",
+      "latency_ms": 1531.05,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1501.98
+    },
+    {
+      "id": "q10",
+      "question": "What machine learning and artificial intelligence core courses are prescribed in the B.Tech AI & DS curriculum?",
+      "expected_doc": "curriculum_aids",
+      "expected_pages": [
+        10,
+        13
+      ],
+      "primary_page": 10,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 2,
+      "first_listed_page_rank": 6,
+      "top1_retrieved": "[curriculum_aids, p.15] (score=4.258496284484863)",
+      "latency_ms": 1536.89,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1508.52
+    },
+    {
+      "id": "q11",
+      "question": "How many total credits are allocated to the B.Tech Project (BTP) in AI & Data Science?",
+      "expected_doc": "curriculum_aids",
+      "expected_pages": [
+        8,
+        14
+      ],
+      "primary_page": 8,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 1,
+      "top1_retrieved": "[curriculum_aids, p.8] (score=3.3784542083740234)",
+      "latency_ms": 1568.0,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1538.54
+    },
+    {
+      "id": "q12",
+      "question": "What are the core systems courses prescribed in the Systems Science curriculum?",
+      "expected_doc": "curriculum_systems_science",
+      "expected_pages": [
+        2,
+        3
+      ],
+      "primary_page": 2,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 1,
+      "top1_retrieved": "[curriculum_systems_science, p.2] (score=1.9320220947265625)",
+      "latency_ms": 1642.65,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1614.72
+    },
+    {
+      "id": "q13",
+      "question": "Which course covers Lagrange's equations and Hamilton's equations of motion in the BS Physics curriculum?",
+      "expected_doc": "curriculum_physics",
+      "expected_pages": [
+        6,
+        26
+      ],
+      "primary_page": 6,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 2,
+      "top1_retrieved": "[curriculum_physics, p.26] (score=4.670012474060059)",
+      "latency_ms": 1800.05,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1771.63
+    },
+    {
+      "id": "q14",
+      "question": "What are the core compulsory modules in the M.Tech Cyber-Physical Systems (CPS) curriculum?",
+      "expected_doc": "curriculum_mtech_cps",
+      "expected_pages": [
+        1
+      ],
+      "primary_page": 1,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 1,
+      "top1_retrieved": "[curriculum_mtech_cps, p.1] (score=1.6302516460418701)",
+      "latency_ms": 1641.03,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1612.52
+    },
+    {
+      "id": "q15",
+      "question": "What is the minimum CGPA required to maintain financial assistance or teaching assistantship in postgraduate programs?",
+      "expected_doc": "rules_pg_2022",
+      "expected_pages": [
+        27
+      ],
+      "primary_page": 27,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 1,
+      "top1_retrieved": "[rules_pg_2022, p.27] (score=3.519698143005371)",
+      "latency_ms": 2058.46,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 2029.15
+    },
+    {
+      "id": "q16",
+      "question": "What is the thesis submission and evaluation procedure for M.Tech students?",
+      "expected_doc": "rules_pg_2022",
+      "expected_pages": [
+        34,
+        35
+      ],
+      "primary_page": 34,
+      "first_doc_rank": 3,
+      "first_any_page_rank": 14,
+      "first_listed_page_rank": 14,
+      "top1_retrieved": "[rules_mtech, p.9] (score=2.1456594467163086)",
+      "latency_ms": 1888.89,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1857.0
+    },
+    {
+      "id": "q17",
+      "question": "What is the credit requirement for graduation in M.Sc. programs at IIT Jodhpur?",
+      "expected_doc": "rules_msc",
+      "expected_pages": [
+        11,
+        18
+      ],
+      "primary_page": 11,
+      "first_doc_rank": 1,
+      "first_any_page_rank": null,
+      "first_listed_page_rank": null,
+      "top1_retrieved": "[rules_msc, p.5] (score=6.081258773803711)",
+      "latency_ms": 1924.25,
+      "candidate_page_hit": false,
+      "rerank_latency_ms": 1888.88
+    },
+    {
+      "id": "q18",
+      "question": "When do classes commence for the Autumn Semester in Academic Year 2026-27 as per the Academic Calendar?",
+      "expected_doc": "academic_calendar_ay2026_27",
+      "expected_pages": [
+        1
+      ],
+      "primary_page": 1,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 1,
+      "top1_retrieved": "[academic_calendar_ay2026_27, p.1] (score=3.1116151809692383)",
+      "latency_ms": 1870.34,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1833.82
+    },
+    {
+      "id": "q19",
+      "question": "When are the Mid-Semester and End-Semester examinations scheduled for Autumn 2026?",
+      "expected_doc": "academic_calendar_ay2026_27",
+      "expected_pages": [
+        2,
+        6,
+        8
+      ],
+      "primary_page": 2,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 4,
+      "first_listed_page_rank": 4,
+      "top1_retrieved": "[academic_calendar_ay2026_27, p.3] (score=2.2326886653900146)",
+      "latency_ms": 1932.68,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1897.65
+    },
+    {
+      "id": "q20",
+      "question": "What is the duration and purpose of the Summer Term according to the Summer Term Academic Calendar?",
+      "expected_doc": "academic_calendar_summer2026",
+      "expected_pages": [
+        1
+      ],
+      "primary_page": 1,
+      "first_doc_rank": 2,
+      "first_any_page_rank": 2,
+      "first_listed_page_rank": 2,
+      "top1_retrieved": "[rules_ug_2019, p.2] (score=4.32054328918457)",
+      "latency_ms": 1660.5,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1628.93
+    },
+    {
+      "id": "q21",
+      "question": "What are the statutory authorities of IIT Jodhpur defined in the First Statutes?",
+      "expected_doc": "statutes_code_of_conduct",
+      "expected_pages": [
+        1,
+        4
+      ],
+      "primary_page": 1,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 1,
+      "top1_retrieved": "[statutes_code_of_conduct, p.1] (score=4.619416236877441)",
+      "latency_ms": 1488.49,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1460.37
+    },
+    {
+      "id": "q22",
+      "question": "What are the responsibilities and disciplinary powers of the Wardens of Hostels under the Statutes?",
+      "expected_doc": "statutes_code_of_conduct",
+      "expected_pages": [
+        12
+      ],
+      "primary_page": 12,
+      "first_doc_rank": 1,
+      "first_any_page_rank": 1,
+      "first_listed_page_rank": 1,
+      "top1_retrieved": "[statutes_code_of_conduct, p.12] (score=-0.0031250789761543274)",
+      "latency_ms": 1725.33,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1695.19
+    },
+    {
+      "id": "q24",
+      "question": "What constitutes the Senate and what is its primary jurisdiction at IIT Jodhpur?",
+      "expected_doc": "statutes_code_of_conduct",
+      "expected_pages": [
+        2,
+        3
+      ],
+      "primary_page": 2,
+      "first_doc_rank": 15,
+      "first_any_page_rank": 15,
+      "first_listed_page_rank": 19,
+      "top1_retrieved": "[rules_pg_2022, p.2] (score=1.5857936143875122)",
+      "latency_ms": 1756.07,
+      "candidate_page_hit": true,
+      "rerank_latency_ms": 1704.17
+    }
+  ],
+  "dense_refusal_gate": {
+    "threshold": 0.65,
+    "unanswerable_questions": 11,
+    "correct_abstentions": 4,
+    "correct_abstention_ids": [
+      "q25",
+      "q27",
+      "q28",
+      "q34"
+    ],
+    "wrong_abstentions": 0,
+    "wrong_abstention_ids": [],
+    "questions": [
+      {
+        "id": "q01",
+        "answerable": true,
+        "dense_top_score": 0.8261,
+        "abstained": false
+      },
+      {
+        "id": "q02",
+        "answerable": true,
+        "dense_top_score": 0.6917,
+        "abstained": false
+      },
+      {
+        "id": "q03",
+        "answerable": true,
+        "dense_top_score": 0.794,
+        "abstained": false
+      },
+      {
+        "id": "q04",
+        "answerable": true,
+        "dense_top_score": 0.7667,
+        "abstained": false
+      },
+      {
+        "id": "q05",
+        "answerable": true,
+        "dense_top_score": 0.6982,
+        "abstained": false
+      },
+      {
+        "id": "q06",
+        "answerable": true,
+        "dense_top_score": 0.8312,
+        "abstained": false
+      },
+      {
+        "id": "q07",
+        "answerable": true,
+        "dense_top_score": 0.6986,
+        "abstained": false
+      },
+      {
+        "id": "q08",
+        "answerable": true,
+        "dense_top_score": 0.6607,
+        "abstained": false
+      },
+      {
+        "id": "q09",
+        "answerable": true,
+        "dense_top_score": 0.7374,
+        "abstained": false
+      },
+      {
+        "id": "q10",
+        "answerable": true,
+        "dense_top_score": 0.7714,
+        "abstained": false
+      },
+      {
+        "id": "q11",
+        "answerable": true,
+        "dense_top_score": 0.7798,
+        "abstained": false
+      },
+      {
+        "id": "q12",
+        "answerable": true,
+        "dense_top_score": 0.723,
+        "abstained": false
+      },
+      {
+        "id": "q13",
+        "answerable": true,
+        "dense_top_score": 0.7739,
+        "abstained": false
+      },
+      {
+        "id": "q14",
+        "answerable": true,
+        "dense_top_score": 0.7733,
+        "abstained": false
+      },
+      {
+        "id": "q15",
+        "answerable": true,
+        "dense_top_score": 0.7773,
+        "abstained": false
+      },
+      {
+        "id": "q16",
+        "answerable": true,
+        "dense_top_score": 0.7218,
+        "abstained": false
+      },
+      {
+        "id": "q17",
+        "answerable": true,
+        "dense_top_score": 0.7768,
+        "abstained": false
+      },
+      {
+        "id": "q18",
+        "answerable": true,
+        "dense_top_score": 0.6839,
+        "abstained": false
+      },
+      {
+        "id": "q19",
+        "answerable": true,
+        "dense_top_score": 0.6676,
+        "abstained": false
+      },
+      {
+        "id": "q20",
+        "answerable": true,
+        "dense_top_score": 0.7712,
+        "abstained": false
+      },
+      {
+        "id": "q21",
+        "answerable": true,
+        "dense_top_score": 0.7439,
+        "abstained": false
+      },
+      {
+        "id": "q22",
+        "answerable": true,
+        "dense_top_score": 0.7121,
+        "abstained": false
+      },
+      {
+        "id": "q23",
+        "answerable": false,
+        "dense_top_score": 0.6954,
+        "abstained": false
+      },
+      {
+        "id": "q24",
+        "answerable": true,
+        "dense_top_score": 0.697,
+        "abstained": false
+      },
+      {
+        "id": "q25",
+        "answerable": false,
+        "dense_top_score": 0.6458,
+        "abstained": true
+      },
+      {
+        "id": "q26",
+        "answerable": false,
+        "dense_top_score": 0.7214,
+        "abstained": false
+      },
+      {
+        "id": "q27",
+        "answerable": false,
+        "dense_top_score": 0.6353,
+        "abstained": true
+      },
+      {
+        "id": "q28",
+        "answerable": false,
+        "dense_top_score": 0.6132,
+        "abstained": true
+      },
+      {
+        "id": "q33",
+        "answerable": false,
+        "dense_top_score": 0.6929,
+        "abstained": false
+      },
+      {
+        "id": "q34",
+        "answerable": false,
+        "dense_top_score": 0.539,
+        "abstained": true
+      },
+      {
+        "id": "q35",
+        "answerable": false,
+        "dense_top_score": 0.6843,
+        "abstained": false
+      },
+      {
+        "id": "q36",
+        "answerable": false,
+        "dense_top_score": 0.6581,
+        "abstained": false
+      },
+      {
+        "id": "q37",
+        "answerable": false,
+        "dense_top_score": 0.713,
+        "abstained": false
+      },
+      {
+        "id": "q38",
+        "answerable": false,
+        "dense_top_score": 0.7015,
+        "abstained": false
+      }
+    ]
+  },
+  "bm25": {
+    "k1": 1.2,
+    "b": 0.75,
+    "latency_excludes_dense_gate": false
+  },
+  "rrf": {
+    "rank_constant": 60,
+    "candidate_depth_per_method": 20
+  },
+  "reranker": {
+    "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+    "device": "cpu",
+    "batch_size": 8,
+    "candidate_depth": 20,
+    "candidate_page_hits": 22,
+    "median_rerank_latency_ms": 1640.02,
+    "model_load_ms": 161.92
+  }
+}

@@ -76,7 +76,7 @@ Benchmark comparison on the frozen institutional evaluation dataset ($n=34$ ques
 
 ### Running the held-out evaluation
 
-Use `eval/questions.jsonl` for development and save `eval/questions_heldout.jsonl` for release comparisons. The held-out set contains 22 questions with reference answers and PDF page numbers, plus 8 questions that the corpus is expected to leave unanswered. The answerable items were checked against the PDFs and indexed passages. Freeze the questions before measuring either pipeline, and use the development set for subsequent tuning.
+Use `eval/questions.jsonl` for development. The original held-out set, `eval/questions_heldout.jsonl`, contains 22 questions with PDF-backed reference answers and 8 questions the corpus is expected to leave unanswered. Its results have already been inspected. Use it as a seen benchmark for regression checks.
 
 With the index built, Gemini configured, and the MCP server running for the multi-agent mode, run these commands from the repo root.
 
@@ -88,6 +88,34 @@ python -m eval.score_rag --tag v2 --questions eval/questions_heldout.jsonl
 ```
 
 Results and caches go into a dataset-specific folder under `eval/results/`. Changing the question file contents creates a new folder. Scoring a custom set requires a complete run produced from that set.
+
+### Retrieval experiment
+
+`eval/questions_retrieval_final.jsonl` is reserved for the final retrieval comparison. It was written before the dense baseline run and contains 14 questions with evidence checked against PDF pages and indexed passages, plus 6 questions expected to be unsupported. Save it until the search settings and answer prompts are fixed.
+
+Run the dense reference on the practice questions with the existing ChromaDB index.
+
+```powershell
+python -m retrieval.evaluate_retrieval --questions eval/questions.jsonl --top-k 20 --out-file eval/results/retrieval_dense_practice.json
+python -m retrieval.evaluate_retrieval --method bm25 --questions eval/questions.jsonl --top-k 20 --out-file eval/results/retrieval_bm25_practice.json
+python -m retrieval.evaluate_retrieval --method hybrid --questions eval/questions.jsonl --top-k 20 --out-file eval/results/retrieval_hybrid_practice.json
+python -m retrieval.evaluate_retrieval --method dense --rerank --questions eval/questions.jsonl --top-k 20 --out-file eval/results/retrieval_dense_reranked_practice.json
+python -m retrieval.evaluate_retrieval --method hybrid --rerank --questions eval/questions.jsonl --top-k 20 --out-file eval/results/retrieval_hybrid_reranked_practice.json
+```
+
+All reports use the same indexed passages and record exact-page hit counts, mean reciprocal rank through rank 20, and search time. Hybrid takes 20 candidates per search and combines their ranks using equal-weight reciprocal rank fusion with a fixed rank constant of 60. All refusal figures use the dense `0.65` check. BM25 ranking time excludes that separate dense check, while hybrid search time includes both searches and fusion. Gemini can also decline after reading the passages.
+
+The optional `--rerank` flag runs MiniLM on the top 20 candidates from dense or hybrid search. It loads on CPU and scores each question-passage pair together. Its reports include how often the right page was present before reranking, model load time, and time spent reranking. The API and Docker image still use the existing runtime search.
+
+#### q17 clarification check
+
+Ask the original question, “What is the credit requirement for graduation in M.Sc. programs at IIT Jodhpur?” The response passes this step if it asks for both the program and intake year. It may show clearly labeled examples from each rulebook. A single unqualified credit total or a generic refusal fails this step.
+
+Then reply, “M.Sc. Physics, July 2022 intake.” The response passes the follow-up if it carries forward the graduation-credit question, gives **77 credits**, and cites page 24 of the July 2022 onward postgraduate regulations. Run the two turns in both API modes once follow-up context is available.
+
+In the saved q17 benchmark responses, the baseline declined and multi-agent v2 gave a sourced breakdown for the July 2022 onward rules. V2's numbers match that rulebook, but the reply did not ask which program and year applied. Both replies fail the first step of this clarification check. The application currently accepts one question per request, so the two-turn behavior is pending.
+
+The [scoped q17 cases](eval/questions_q17_scoped.jsonl) give the existing search and answer harnesses an explicit rulebook to test. The older Physics rule is **60 credits** on PDF page 11. The July 2022 Physics rule is **77 credits** on PDF page 24. The original question and historical benchmark remain in the practice file for reproducing earlier scores.
 
 ## 2. Architecture
 

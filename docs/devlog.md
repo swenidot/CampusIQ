@@ -368,4 +368,8 @@ The 4 remaining wrong abstentions in v2 (`q01`, `q19`, `q20`, `q24`) break down 
   - `q02`: Ground-truth label (*"debarred from appearing in final course examination"*) contradicts the physical PDF of `rules_ug_2019` page 7 (*"Even if the student's attendance falls below 75%, the student will be allowed to appear for the exams"*).
   - `q16` and `q17`: Questions leave the cohort year open, allowing the retriever to match valid but non-target revisions (2014 regulations for M.Tech thesis; 2022 regulations for M.Sc. credits).
 
+### 2026-12-16 · Retrieval comparison
+
+Across the 23 answerable practice questions, dense and hybrid each hit 19 expected pages in the top five. Hybrid found 22 in the top 20 versus 21 for dense. MiniLM moved the attendance page from hybrid rank 10 to rank 3, while hybrid's top-five total stayed at 19. The reranker adds about 1.5 seconds of CPU work and about 91 MB of weights. Dense stays the default and reranking stays optional in the benchmark. The fresh exam remains unused. The next checks are an end-to-end dense vs. hybrid comparison and cohort-aware answers. [Experiment results](retrieval_experiments.md)
+
 
